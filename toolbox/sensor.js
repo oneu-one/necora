@@ -377,6 +377,27 @@ const category_sensor = [
       },
       {
         kind: "label",
+        text: "A/D コンバータ (ADS1115)",
+        "web-line": "4.0",
+        "web-line-width": "200",
+      },
+      {
+        kind: "block",
+        type: "ads1115_init",
+        fields: {
+          gain: "1",
+        },
+      },
+      {
+        kind: "block",
+        type: "ads1115_data",
+      },
+      {
+        kind: "block",
+        type: "ads1115_close",
+      },
+      {
+        kind: "label",
         text: "_",
         "web-line": "4.0",
         "web-line-width": "200",

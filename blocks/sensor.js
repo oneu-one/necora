@@ -1794,3 +1794,139 @@ javascript.javascriptGenerator.forBlock["bme280_close"] = function (
   const code = `await ${value_handle}.close();\n`;
   return code;
 };
+
+/********** */
+/** ADS1115 */
+/********** */
+Blockly.defineBlocksWithJsonArray([
+  {
+    type: "ads1115_init",
+    tooltip:
+      "A/D コンバータ ADS1115 を開き、入力レンジ(測定する電圧の範囲)を設定します。",
+    helpUrl: "",
+    message0:
+      "ADS1115（アドレス： %1、入力レンジ： %2）を %3 として開いて初期化",
+    args0: [
+      {
+        type: "field_dropdown",
+        name: "addr",
+        options: [
+          ["0x48", "0x48"],
+          ["0x49", "0x49"],
+          ["0x4A", "0x4a"],
+          ["0x4B", "0x4b"],
+        ],
+      },
+      {
+        type: "field_dropdown",
+        name: "gain",
+        options: [
+          ["±6.144 V", "2/3"],
+          ["±4.096 V", "1"],
+          ["±2.048 V", "2"],
+          ["±1.024 V", "4"],
+          ["±0.512 V", "8"],
+          ["±0.256 V", "16"],
+        ],
+      },
+      {
+        type: "field_variable",
+        name: "ads1115",
+        variable: "ADS1115",
+      },
+    ],
+    inputsInline: true,
+    previousStatement: null,
+    nextStatement: null,
+    style: "sensor_blocks",
+  },
+]);
+javascript.javascriptGenerator.forBlock["ads1115_init"] = function (
+  block,
+  generator,
+) {
+  const dropdown_addr = block.getFieldValue("addr");
+  const dropdown_gain = block.getFieldValue("gain");
+  const variable_ads1115 = generator.getVariableName(
+    block.getFieldValue("ads1115"),
+  );
+  const modulePath = JSON.stringify(`${settings.data.mod_dir}ads1115.cjs`);
+  const ads1115Class = generator.provideFunction_(
+    "ADS1115",
+    `const ${generator.FUNCTION_NAME_PLACEHOLDER_} = require(${modulePath}).ADS1115;`,
+  );
+  const code = `${variable_ads1115} = new ${ads1115Class}(pi);
+await ${variable_ads1115}.init(${settings.data.i2cdev}, ${dropdown_addr});
+${variable_ads1115}.gain = ${JSON.stringify(dropdown_gain)};\n`;
+  return code;
+};
+Blockly.defineBlocksWithJsonArray([
+  {
+    type: "ads1115_data",
+    tooltip:
+      "「入力」で指定したピン間の電位差を、符号付き16ビット整数(-32,768～32,767)で取得します。",
+    helpUrl: "",
+    message0: "ADS1115 %1 の入力 %2 の生 ADC 値",
+    args0: [
+      {
+        type: "input_value",
+        name: "handle",
+      },
+      {
+        type: "field_dropdown",
+        name: "mux",
+        options: [
+          ["A0 − GND", "0+GND"],
+          ["A1 − GND", "1+GND"],
+          ["A2 − GND", "2+GND"],
+          ["A3 − GND", "3+GND"],
+          ["A0 − A1", "0+1"],
+          ["A0 − A3", "0+3"],
+          ["A1 − A3", "1+3"],
+          ["A2 − A3", "2+3"],
+        ],
+      },
+    ],
+    output: "Number",
+    style: "sensor_blocks",
+    inputsInline: true,
+  },
+]);
+javascript.javascriptGenerator.forBlock["ads1115_data"] = function (
+  block,
+  generator,
+) {
+  const value_handle =
+    generator.valueToCode(block, "handle", javascript.Order.ATOMIC) ||
+    "undefined";
+  const dropdown_mux = block.getFieldValue("mux");
+  const code = `await ${value_handle}.measure(${JSON.stringify(dropdown_mux)})`;
+  return [code, javascript.Order.AWAIT];
+};
+Blockly.defineBlocksWithJsonArray([
+  {
+    type: "ads1115_close",
+    tooltip: "ADS1115 の I2C ハンドルを閉じます。",
+    helpUrl: "",
+    message0: "ADS1115 %1 との接続を閉じる",
+    args0: [
+      {
+        type: "input_value",
+        name: "handle",
+      },
+    ],
+    previousStatement: null,
+    nextStatement: null,
+    style: "sensor_blocks",
+  },
+]);
+javascript.javascriptGenerator.forBlock["ads1115_close"] = function (
+  block,
+  generator,
+) {
+  const value_handle =
+    generator.valueToCode(block, "handle", javascript.Order.ATOMIC) ||
+    "undefined";
+  const code = `await ${value_handle}.close();\n`;
+  return code;
+};
